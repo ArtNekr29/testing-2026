@@ -40,5 +40,5 @@ body:
     attributes:
       label: Окружение
     validations:
-      required: true
+      required: false
 
