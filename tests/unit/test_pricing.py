@@ -1,5 +1,6 @@
 from decimal import Decimal
 import pytest
+import json
 
 from bookshop import pricing
 from bookshop.pricing import RuleViolation
@@ -113,10 +114,11 @@ def test_discount_percent_border(params):
     assert percent == 20
 
 #discount_amount
+@pytest.mark.xfail(reason="#4 - округление проходит не по правилам округления", strict=True)
 def test_discount_amount_correct(params):
-    amount = Decimal("1000.00")
-    percent = 6
-    assert pricing.discount_amount(amount, percent) == 60
+    amount = Decimal("1234.56")
+    percent = 19
+    assert pricing.discount_amount(amount, percent) == Decimal("234.57")
 
 def test_discount_amount_border(params):
     amount = Decimal("1000.00")
@@ -129,7 +131,7 @@ def test_delivery_cost_correct(params):
     method = "courier"
     cost = pricing.delivery_cost(goods_total, method, params)
     assert cost == 390
-    
+
 
 def test_delivery_cost_incorrect(params):
     goods_total = Decimal("2500.00")

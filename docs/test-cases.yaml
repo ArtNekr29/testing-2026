@@ -28,4 +28,250 @@
 #     - Рассчитать заказ на 3 экземпляра книги id=5 (по 1000 ₽) без карты и промокода
 #     - Выбрать курьерскую доставку
 #   expected: delivery_cost = 0, total = 3000.00
-[]
+- id: TC-001
+  title: Поиск книг в каталоге без учета регистра
+  technique: EP
+  requirement: R-01
+  priority: high
+  steps:
+    - "Отправить GET /api/books?q=пушкин"
+    - "Отправить GET /api/books?q=ПУШКИН"
+    - "Отправить GET /api/books?q=Пушкин"
+  expected: "Все три запроса возвращают статус 200 и идентичный список книг, содержащих подстроку в названии или авторе"
+
+- id: TC-002
+  title: Запрос несуществующей книги по ID
+  technique: EP
+  requirement: R-01
+  priority: medium
+  steps:
+    - "Отправить GET /api/books/999999"
+  expected: "Сервер возвращает статус 404"
+
+- id: TC-003
+  title: Граничные значения количества разных позиций в заказе (MAX_ITEMS)
+  technique: BVA
+  requirement: R-02
+  priority: high
+  steps:
+    - "Отправить POST /api/quote с 0 позиций (пустой список)"
+    - "Отправить POST /api/quote с 6 разными книгами"
+    - "Отправить POST /api/quote с 7 разными книгами"
+  expected: "Для 0 и 7 позиций возвращается 422; для 6 возвращается 200"
+
+- id: TC-004
+  title: Дублирование одной и той же книги в позициях заказа
+  technique: EG
+  requirement: R-02
+  priority: medium
+  steps:
+    - "Отправить POST /api/quote, указав в списке позиций одну книгу (одинаковый book_id) дважды"
+  expected: "Сервер возвращает ошибку валидации 422"
+
+- id: TC-005
+  title: Граничные значения количества экземпляров одной книги (MAX_QTY)
+  technique: BVA
+  requirement: R-03
+  priority: high
+  preconditions: "На складе есть не менее 7 экземпляров выбранной книги"
+  steps:
+    - "Отправить POST /api/quote с количеством экземпляров 0"
+    - "Отправить POST /api/quote с количеством экземпляров 1"
+    - "Отправить POST /api/quote с количеством экземпляров 7"
+    - "Отправить POST /api/quote с количеством экземпляров 8"
+  expected: "Для 0 и 8 возвращается 422; для 1 и 7 возвращается 200"
+
+- id: TC-006
+  title: Заказ количества товара больше остатка на складе и списание при оформлении
+  technique: BVA
+  requirement: R-04
+  priority: high
+  preconditions: "Остаток книги на складе равен N (где N < 7)"
+  steps:
+    - "Отправить POST /api/orders на N + 1 экземпляров книги"
+    - "Отправить POST /api/orders на N экземпляров книги"
+    - "Отправить POST /api/orders на 0 экземпляров книги"
+  expected: "Первый запрос возвращает 409; второй возвращает 201 и списывает остаток; третий возвращает 422"
+
+- id: TC-007
+  title: Граничные значения длины имени покупателя (2 и 50 символов)
+  technique: BVA
+  requirement: R-05
+  priority: medium
+  steps:
+    - "Отправить POST /api/orders с именем длиной 1 символ"
+    - "Отправить POST /api/orders с именем длиной 2 символа"
+    - "Отправить POST /api/orders с именем длиной 50 символов"
+    - "Отправить POST /api/orders с именем длиной 51 символ"
+  expected: "Для 1 и 51 символа возвращается 422; для 2 и 50 символов возвращается 201"
+
+- id: TC-008
+  title: Проверка валидации email покупателя
+  technique: EP
+  requirement: R-05
+  priority: medium
+  steps:
+    - "Отправить POST /api/orders с корректным email (user@example.com)"
+    - "Отправить POST /api/orders с email без символа @ (userexample.com)"
+    - "Отправить POST /api/orders с email без доменной зоны (user@example)"
+  expected: "Корректный email возвращает 201; некорректные форматы возвращают 422"
+
+- id: TC-009
+  title: Сложение скидок и ограничение максимальной скидки (MAX_DISCOUNT)
+  technique: DT
+  requirement: R-09
+  priority: high
+  data: "Карта gold (9%), общее число книг >= 8 (6%), промокод ' zakladka ' в нижнем регистре с пробелами (12%)"
+  steps:
+    - "Отправить POST /api/quote на сумму >= 1000 с картой gold, количеством книг >= 8 и промокодом ' zakladka '"
+  expected: "Статус 200; итоговый процент скидки равен min(9 + 6 + 12, 20) = 20%; сумма скидки округлена математически до копеек"
+
+- id: TC-010
+  title: Граничные значения суммы заказа для применения промокода (PROMO_MIN = 1000.00 ₽)
+  technique: BVA
+  requirement: R-08
+  priority: high
+  steps:
+    - "Отправить POST /api/quote с суммой заказа меньше 1000.00 ₽ (например, 1 шт. книги id=1) и валидным промокодом 'ZAKLADKA'"
+    - "Отправить POST /api/quote с суммой заказа ровно 1000.00 ₽ (1 шт. книги id=5) и валидным промокодом 'ZAKLADKA'"
+    - "Отправить POST /api/quote с суммой заказа больше 1000.00 ₽ (1 шт. книги id=7) и валидным промокодом 'ZAKLADKA'"
+  expected: "При сумме меньше 1000.00 ₽ возвращается 422; при сумме 1000.00 ₽ и выше возвращается 200 со скидкой по промокоду"
+
+- id: TC-011
+  title: Расчет стоимости доставки на границе бесплатной доставки (FREE_DELIVERY_FROM)
+  technique: BVA
+  requirement: R-11
+  priority: high
+  steps:
+    - "Отправить POST /api/quote со способом доставки courier и суммой после скидки 2999.99 ₽"
+    - "Отправить POST /api/quote со способом доставки courier и суммой после скидки 3000.00 ₽"
+    - "Отправить POST /api/quote со способом доставки pickup и суммой после скидки 2999.99 ₽"
+  expected: "Для курьера при 2999.99 ₽ доставка равна 390 ₽; при 3000.00 ₽ и для самовывоза доставка равна 0 ₽"
+
+- id: TC-012
+  title: Проверка расчета стоимости через POST /api/quote без списания остатков
+  technique: EP
+  requirement: R-12
+  priority: medium
+  preconditions: "Зафиксирован исходный остаток книги на складе"
+  steps:
+    - "Отправить POST /api/quote с валидными данными заказа"
+    - "Отправить GET /api/books/{id}"
+  expected: "POST /api/quote возвращает 200 и корректный расчет суммы; остаток книги на складе не изменился"
+
+- id: TC-013
+  title: Успешный полный жизненный цикл заказа (NEW -> PAID -> SHIPPED -> DELIVERED -> RETURNED)
+  technique: ST
+  requirement: R-13
+  priority: high
+  steps:
+    - "Создать заказ через POST /api/orders (статус NEW)"
+    - "Последовательно вызвать /pay, /ship, /deliver, /return для созданного заказа"
+    - "Проверить поле history в ответе и остаток книг через GET /api/books/{id}"
+  expected: "Все переходы возвращают 200; history содержит ['NEW', 'PAID', 'SHIPPED', 'DELIVERED', 'RETURNED']; после возврата книги вернулись на склад"
+
+- id: TC-014
+  title: Запрещенные переходы статусов заказа и отмена из статуса PAID
+  technique: ST
+  requirement: R-14
+  priority: high
+  steps:
+    - "Создать заказ (статус NEW) и попытаться вызвать POST /api/orders/{id}/ship"
+    - "Оплатить заказ (статус PAID) и отменить его через POST /api/orders/{id}/cancel"
+    - "Попытаться оплатить отмененный заказ через POST /api/orders/{id}/pay"
+  expected: "Попытка отправить неоплаченный заказ и оплатить отмененный возвращают 409 без изменения статуса; отмена из PAID переводит в CANCELLED и возвращает товар на склад"
+
+- id: TC-015
+  title: Отправка невалидного JSON в теле запроса
+  technique: EG
+  requirement: R-15
+  priority: medium
+  steps:
+    - "Отправить POST /api/orders с заголовком Content-Type: application/json и некорректным телом 'invalid_json'"
+  expected: "Сервер возвращает статус 400"
+
+- id: TC-016
+  title: Оформление и отмена заказа через веб-интерфейс с проверкой доступности
+  technique: EP
+  requirement: R-16
+  priority: medium
+  steps:
+    - "Открыть главную страницу /, заполнить форму заказа (проверив наличие label у всех input) и нажать «Оформить заказ»"
+    - "На открывшейся странице /order?id=N нажать кнопку отмены заказа и подтвердить действие в диалоге"
+  expected: "Заказ создается и открывается его страница; после подтверждения отмены статус обновляется на CANCELLED без перезагрузки страницы, доступны только разрешенные кнопки"
+
+- id: TC-017
+  title: Валидация формата, регистра и пробелов при вводе промокода
+  technique: EP
+  requirement: R-08
+  priority: medium
+  preconditions: "Сумма товаров в заказе >= 1000.00 ₽ (например, 1 шт. книги id=7)"
+  steps:
+    - "Отправить POST /api/quote с промокодом с пробелами по краям (' ZAKLADKA ')"
+    - "Отправить POST /api/quote с промокодом в нижнем регистре ('zakladka')"
+    - "Отправить POST /api/quote с несуществующим промокодом ('INVALID')"
+    - "Отправить POST /api/quote с пустой строкой в поле промокода ('')"
+  expected: "Для ' ZAKLADKA ', 'zakladka' и '' возвращается 200 (в первых двух случаях применяется скидка, в третьем — без скидки); для 'INVALID' возвращается 422"
+
+- id: TC-018
+  title: Расчет скидки в зависимости от уровня карты лояльности
+  technique: EP
+  requirement: R-06
+  priority: high
+  preconditions: "В заказе менее 8 книг и без промокода"
+  steps:
+    - "Отправить POST /api/quote с loyalty_card: 'none'"
+    - "Отправить POST /api/quote с loyalty_card: 'silver'"
+    - "Отправить POST /api/quote с loyalty_card: 'gold'"
+  expected: "Статус 200; для 'none' скидка 0%, для 'silver' — 5%, для 'gold' — 9%"
+
+- id: TC-019
+  title: Граничные значения количества книг для получения оптовой скидки (BULK_QTY = 8)
+  technique: BVA
+  requirement: R-07
+  priority: high
+  preconditions: "Заказ без карты лояльности и без промокода"
+  steps:
+    - "Отправить POST /api/quote с суммарным количеством 7 экземпляров книг"
+    - "Отправить POST /api/quote с суммарным количеством 8 экземпляров книг"
+  expected: "Статус 200; при 7 экземплярах оптовая скидка 0%, при 8 экземплярах применяется скидка 6%"
+
+- id: TC-020
+  title: Математическое округление суммы скидки до копеек
+  technique: BVA
+  requirement: R-10
+  priority: medium
+  steps:
+    - "Отправить POST /api/quote с 1 экземпляром книги id=1 («Мастер и Маргарита», цена 549.50 ₽) и картой loyalty_card: 'gold' (9%)"
+  expected: "Статус 200; сумма скидки 549.50 * 9% = 49.455 ₽ округлена математически вверх до 49.46 ₽"
+
+- id: TC-021
+  title: Итоговый расчёт заказа при комбинации скидок и платной курьерской доставке
+  technique: DT
+  requirement: R-12
+  priority: high
+  data: "2 шт. книги id=3 («Чистый код» по 1290.00 ₽ = 2580.00 ₽), карта silver (5%), промокод 'ZAKLADKA' (12%), доставка courier"
+  steps:
+    - "Отправить POST /api/quote с 2 экземплярами книги id=3, loyalty_card: 'silver', promo_code: 'ZAKLADKA', delivery: 'courier'"
+  expected: "Статус 200; суммарная скидка 17% (438.60 ₽), сумма после скидки 2141.40 ₽ (< 3000.00 ₽), доставка 390.00 ₽, итог к оплате 2531.40 ₽"
+
+- id: TC-022
+  title: Запрет отмены заказа на этапах доставки (SHIPPED, DELIVERED) и повторных переходов
+  technique: ST
+  requirement: R-13
+  priority: high
+  steps:
+    - "Создать заказ (NEW), оплатить (/pay -> PAID) и попытаться оплатить повторно (/pay)"
+    - "Передать заказ в доставку (/ship -> SHIPPED) и попытаться отменить его через POST /api/orders/{id}/cancel"
+    - "Отметить доставку (/deliver -> DELIVERED) и попытаться отменить его через POST /api/orders/{id}/cancel"
+  expected: "Повторный /pay и попытки отмены из статусов SHIPPED и DELIVERED возвращают статус 409"
+
+- id: TC-023
+  title: Расчёт стоимости с картой gold, курьерской доставкой и пустым промокодом при сумме ниже порога промокода
+  technique: DT
+  requirement: R-08
+  priority: medium
+  data: "1 шт. книги id=6 («Пикник на обочине» за 250.00 ₽ < PROMO_MIN), loyalty: 'gold', delivery: 'courier', promo_code: ''"
+  steps:
+    - "Отправить POST /api/quote с 1 шт. книги id=6, loyalty: 'gold', delivery: 'courier' и promo_code: ''"
+  expected: "Статус 200; расчёт выполняется успешно без ошибки порога промокода (пустая строка трактуется как отсутствие промокода), применяется скидка 9% (22.50 ₽) и доставка 390.00 ₽, итог 617.50 ₽"
