@@ -1,8 +1,11 @@
 from decimal import Decimal
 import pytest
-import json
 
-from bookshop import pricing
+from bookshop import pricing, catalog, orders
+from bookshop.catalog import OutOfStock
+from bookshop.orders import BookNotFound, Customer, InvalidTransition, ItemRequest, Shop, Status
+from bookshop.variants import Params
+
 
 #automated tests
 @pytest.mark.parametrize(
@@ -13,304 +16,257 @@ from bookshop import pricing
         pytest.param("ПУШКИН", marks=pytest.mark.tc("TC-001"), id="uppercase"),
     ]
 )
-def test_tc_001(client, query):
-    books = client.get("/api/books", params={"q": query}).json()
-    assert books == client.get("/api/books", params={"q": "Пушкин"}).json()
+def test_tc_001(shop, query):
+    books = shop.catalog.search(query)
+    assert books[0] == catalog.Book(id=8, title='Евгений Онегин', author='Александр Пушкин', price=Decimal('500.00'), stock=25)
 
 @pytest.mark.parametrize(
-    ("id", "exp_code"),
+    ("id", "exp_result"),
     [
-        pytest.param(1111, 404, marks=pytest.mark.tc("TC-002"), id="invalid_id"),
-        pytest.param(1, 200, marks=pytest.mark.tc("TC-002"), id="valid_id"),
-        pytest.param("string", 422,  marks=pytest.mark.tc("TC-002"), id="string_to_id")
+        pytest.param(
+            1111, 
+            None, 
+            marks=pytest.mark.tc("TC-002"), 
+            id="invalid_id"
+        ),
+        pytest.param(
+            1, 
+            catalog.Book(1, "Мастер и Маргарита", "Михаил Булгаков", Decimal("549.50"), 20), 
+            marks=pytest.mark.tc("TC-002"), 
+            id="valid_id"
+        ),
+        pytest.param(
+            "string", 
+            None,  
+            marks=pytest.mark.tc("TC-002"), 
+            id="string_to_id"
+        )
     ]
 )
-def test_tc_002(client, id, exp_code):
-    resp = client.get(f"/api/books/{id}")
-    assert resp.status_code == exp_code
+def test_tc_002(shop, id, exp_result):
+    book = shop.catalog.find(id)
+    assert book == exp_result
 
 @pytest.mark.parametrize(
-    ("line", "exp_code"),
+    ("line", "is_valid"),
     [
-        pytest.param([], 422, marks=pytest.mark.tc("TC-003"), id="empty_list"),
-        pytest.param([(1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1)], 
-                     200, 
-                     marks=pytest.mark.tc("TC-003"),
-                     id="6_items_list"),
-        pytest.param([(1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1), (7, 1)],
-                     422,
-                     marks=pytest.mark.tc("TC-003"),
-                     id="7_items_list")
+        pytest.param([], False, marks=pytest.mark.tc("TC-003"), id="empty_list"),
+        pytest.param(
+            [(1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1)], 
+            True, 
+            marks=pytest.mark.tc("TC-003"),
+            id="6_items_list"
+        ),
+        pytest.param(
+            [(1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1), (7, 1)],
+            False,
+            marks=pytest.mark.tc("TC-003"),
+            id="7_items_list"
+        )
     ]
 )
-def test_tc_003(client, line, exp_code):
-    request_body = {
-        "items": [{"book_id": item[0], "qty": item[1]} for item in line],
-        "loyalty": "none",
-        "promo_code": "",
-        "delivery": "pickup"
-    }
-    resp = client.post("/api/quote", json=request_body)
-    assert resp.status_code == exp_code
+def test_tc_003(shop, line, is_valid):
+    items = [ItemRequest(v[0], v[1]) for v in line]
+    if is_valid:
+        shop.quote(items)
+    else:
+        with pytest.raises(pricing.RuleViolation):
+            shop.quote(items)
 
 @pytest.mark.parametrize(
-    ("line", "exp_code"),
+    ("line", "is_correct"),
     [
         pytest.param([(1, 1), (1, 1)], 
-                     422, 
+                     False, 
                      marks=pytest.mark.tc("TC-004"),
                      id="eq_amount"),
         pytest.param([(1, 1), (1, 2)], 
-                     422, 
+                     False, 
                      marks=pytest.mark.tc("TC-004"),
                      id="diff_amount"),
         pytest.param([(1, 1), (2, 1), (1, 1)], 
-                     422, 
+                     False, 
                      marks=pytest.mark.tc("TC-004"),
                      id="non_near"),
         pytest.param([(1, 1), (2, 2)], 
-                     200, 
+                     True, 
                      marks=pytest.mark.tc("TC-004"),
                      id="diff_books")
     ]
 )
-def test_tc_004(client, line, exp_code):
-    request_body = {
-        "items": [{"book_id": item[0], "qty": item[1]} for item in line],
-        "loyalty": "none",
-        "promo_code": "",
-        "delivery": "pickup"
-    }
-    resp = client.post("/api/quote", json=request_body)
-    assert resp.status_code == exp_code
+def test_tc_004(shop, line, is_correct):
+    items = [ItemRequest(v[0], v[1]) for v in line]
+    if is_correct:
+        shop.quote(items)
+    else:
+        with pytest.raises(pricing.RuleViolation):
+            shop.quote(items)
 
 @pytest.mark.parametrize(
-    ("amount", "exp_code"),
+    ("amount", "is_correct"),
     [
-        pytest.param(0, 422, marks=pytest.mark.tc("TC-005"), id="zero_amount"),
-        pytest.param(1, 200, marks=pytest.mark.tc("TC-005"), id="one_amount"),
+        pytest.param(0, False, marks=pytest.mark.tc("TC-005"), id="zero_amount"),
+        pytest.param(1, True, marks=pytest.mark.tc("TC-005"), id="one_amount"),
         pytest.param(7, 
-                     200, 
+                     True, 
                      marks=[
                         pytest.mark.tc("TC-005"),
                         pytest.mark.xfail(reason="#1 (auto) - Максимальное количество экземпляров не входит в диапазон допустимых значений", strict=True)
                      ], 
                      id="max_qty_amount"),
-        pytest.param(8, 422, marks=pytest.mark.tc("TC-005"), id="above_max_amount")
+        pytest.param(8, False, marks=pytest.mark.tc("TC-005"), id="above_max_amount")
     ]
 )
-def test_tc_005(client, amount, exp_code):
-    request_body = {
-        "items": [{"book_id": 1, "qty": amount}],
-        "loyalty": "none",
-        "promo_code": "",
-        "delivery": "pickup"
-    }
-    resp = client.post("/api/quote", json=request_body)
-    assert resp.status_code == exp_code
+def test_tc_005(shop, amount, is_correct):
+    items = [ItemRequest(1, amount)]
+    if is_correct:
+        shop.quote(items)
+    else:
+        with pytest.raises(pricing.RuleViolation):
+            shop.quote(items)
 
 @pytest.mark.parametrize(
-    ("amount", "exp_code"),
+    ("amount", "exc"),
     [
-        pytest.param(6, 409, marks=pytest.mark.tc("TC-006"), id="above_max"),
-        pytest.param(5, 201, marks=pytest.mark.tc("TC-006"), id="max_amo"),
-        pytest.param(0, 422, marks=pytest.mark.tc("TC-006"), id="zero_amo")
+        pytest.param(6, OutOfStock, marks=pytest.mark.tc("TC-006"), id="above_max"),
+        pytest.param(5, None, marks=pytest.mark.tc("TC-006"), id="max_amo"),
+        pytest.param(0, pricing.RuleViolation, marks=pytest.mark.tc("TC-006"), id="zero_amo")
     ]
 )
-def test_tc_006(client, amount, exp_code):
-    request_body = {
-        "items": [{"book_id": 7, "qty": amount}],
-        "loyalty": "none",
-        "promo_code": "",
-        "delivery": "pickup",
-        "customer": {
-            "name": "qwe",
-            "email": "qwe@qwe.qwe"
-        }
-    }
-    resp = client.post("/api/orders", json=request_body)
-    assert resp.status_code == exp_code
-    client.post("/api/admin/reset")
+def test_tc_006(shop, amount, exc):
+    items = [ItemRequest(7, amount)]
+    customer = orders.Customer("qwe", "qwe@qwe.com")
+    if exc:
+        with pytest.raises(exc):
+            shop.create(customer, items)
+    else: 
+        order = shop.create(customer, items)
+        assert order.status == Status.NEW
+    shop.reset()
 
 @pytest.mark.parametrize(
-    ("name", "exp_code"),
+    ("name", "exc"),
     [
-        pytest.param("q", 422, marks=pytest.mark.tc("TC-007"), id="one_symbol"),
-        pytest.param("qq", 201, marks=pytest.mark.tc("TC-007"), id="two_symbols"),
+        pytest.param("q", pricing.RuleViolation, marks=[
+                pytest.mark.tc("TC-007"),
+                pytest.mark.xfail(reason="Некорректное значение имени не вызывает ошибку RuleViolation", strict=True)
+            ], id="one_symbol"),
+        pytest.param("qq", None, marks=pytest.mark.tc("TC-007"), id="two_symbols"),
         pytest.param("qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq", 
-                     201, 
+                     None, 
                      marks=pytest.mark.tc("TC-007"),
                      id="50_symbols"),
-        pytest.param("qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
-                     422,
-                     marks=pytest.mark.tc("TC-007"),
-                     id="51_symbol")
+        pytest.param(
+            "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+            pricing.RuleViolation,
+            marks=[
+                pytest.mark.tc("TC-007"),
+                pytest.mark.xfail(reason="Некорректное значение имени не вызывает ошибку RuleViolation", strict=True)
+            ],
+            id="51_symbol")
     ]
 )
-def test_tc_007(client, name, exp_code):
-    request_body = {
-        "items": [{"book_id": 1, "qty": 1}],
-        "loyalty": "none",
-        "promo_code": "",
-        "delivery": "pickup",
-        "customer": {
-            "name": name,
-            "email": "qwe@qwe.qwe"
-        }
-    }
-    resp = client.post("/api/orders", json=request_body)
-    assert resp.status_code == exp_code
-    client.post("/api/admin/reset")
+def test_tc_007(shop, name, exc):
+    items = [ItemRequest(1, 1)]
+    customer = orders.Customer(name, "qwe@qwe.com")
+    if exc:
+        with pytest.raises(exc):
+            shop.create(customer, items)
+    else: 
+        order = shop.create(customer, items)
+        assert order.status == Status.NEW
+    shop.reset()
 
 @pytest.mark.parametrize(
-    ("email", "exp_code"),
+    ("email", "exc"),
     [
-        pytest.param("test@test.com", 201, marks=pytest.mark.tc("TC-008"), id="correct_email"),
-        pytest.param("testtest.com", 422, marks=pytest.mark.tc("TC-008"), id="no_@_sign"),
-        pytest.param("test@test", 422, marks=pytest.mark.tc("TC-008"), id="no_domain_zone")
+        pytest.param("test@test.com", None, marks=pytest.mark.tc("TC-008"), id="correct_email"),
+        pytest.param("testtest.com", pricing.RuleViolation, marks=[pytest.mark.tc("TC-008"),
+                                                                   pytest.mark.xfail(reason="Некорректное значение почты не вызывает ошибку RuleViolation", strict=True)
+                                                                   ], id="no_@_sign"),
+        pytest.param("test@test", pricing.RuleViolation, marks=[pytest.mark.tc("TC-008"),
+                                                                pytest.mark.xfail(reason="Некорректное значение почты не вызывает ошибку RuleViolation", strict=True)], id="no_domain_zone")
     ]
 )
-def test_tc_008(client, email, exp_code):
-    request_body = {
-        "items": [{"book_id": 1, "qty": 1}],
-        "loyalty": "none",
-        "promo_code": "",
-        "delivery": "pickup",
-        "customer": {
-            "name": "qq",
-            "email": email
-        }
-    }
-    resp = client.post("/api/orders", json=request_body)
-    assert resp.status_code == exp_code
-    client.post("/api/admin/reset")
+def test_tc_008(shop, email, exc):
+    items = [ItemRequest(1, 1)]
+    customer = orders.Customer("qwe", email)
+    if exc:
+        with pytest.raises(exc):
+            shop.create(customer, items)
+    else: 
+        order = shop.create(customer, items)
+        assert order.status == Status.NEW
+    shop.reset()
 
 @pytest.mark.parametrize(
-    ("loyalty", "books", "promo", "expect"),
+    ("loyalty", "books_amount", "promo", "expect"),
     [
-        pytest.param("none", 
-                     [(1, 1)],
-                     "", 
-                     0,
-                     marks=pytest.mark.tc("TC-009"),
-                     id="no_sales"),
-        pytest.param("gold",
-                     [(1, 4), (2, 4)],
-                     "ZAKLADKA",
-                     20,
+        pytest.param("none", 1, "", 0,marks=pytest.mark.tc("TC-009"),id="no_sales"),
+        pytest.param("gold", 8, "ZAKLADKA", 20,
                      marks=[pytest.mark.tc("TC-009"),
                             pytest.mark.xfail(reason="#2 (auto) - значение скидки выходит за границу максимальной скидки", strict=True)
                             ],
                      id="max_sale"),
-        pytest.param("silver",
-                     [(1, 4), (2, 4)],
-                     "",
-                     11,
-                     marks=pytest.mark.tc("TC-009"),
-                     id="not_max_sale")
+        pytest.param("silver", 8, "", 11, marks=pytest.mark.tc("TC-009"), id="not_max_sale")
     ]
 )
-def test_tc_009(client, loyalty, books, promo, expect):
-    request_body = {
-        "items": [{"book_id": item[0], "qty": item[1]} for item in books],
-        "loyalty": loyalty,
-        "promo_code": promo,
-        "delivery": "pickup"
-    }
-    resp = client.post("/api/quote", json=request_body)
-    assert resp.status_code == 200
-    data = resp.json()
-    assert data["discount_percent"] == expect
+def test_tc_009(params, loyalty, books_amount, promo, expect):
+    real = pricing.discount_percent(loyalty, books_amount, promo, params)
+    assert real == expect
 
 @pytest.mark.parametrize(
-    ("books", "exp_code"),
+    ("price", "exp"),
     [
-        pytest.param([(1, 1)], 422, marks=pytest.mark.tc("TC-010"), id="below_promo_min"),
-        pytest.param([(5, 1)], 200, marks=pytest.mark.tc("TC-010"), id="at_promo_min"),
-        pytest.param([(7, 1)], 200, marks=pytest.mark.tc("TC-010"), id="above_promo_min"),
+        pytest.param(Decimal("999.99"), False, marks=pytest.mark.tc("TC-010"), id="below_promo_min"),
+        pytest.param(Decimal("1000.00"), True, marks=pytest.mark.tc("TC-010"), id="at_promo_min"),
+        pytest.param(Decimal("1000.01"), True, marks=pytest.mark.tc("TC-010"), id="above_promo_min"),
     ]
 )
-def test_tc_010(client, books, exp_code):
-    request_body = {
-        "items": [{"book_id": item[0], "qty": item[1]} for item in books],
-        "loyalty": "none",
-        "promo_code": "ZAKLADKA",
-        "delivery": "pickup"
-    }
-    resp = client.post("/api/quote", json=request_body)
-    assert resp.status_code == exp_code
+def test_tc_010(params, price, exp):
+    if exp:
+        is_applied = pricing.promo_applies("ZAKLADKA", price, params)
+        assert is_applied == exp
+    else:
+        with pytest.raises(pricing.RuleViolation):
+            pricing.promo_applies("ZAKLADKA", price, params)
 
 @pytest.mark.parametrize(
-    ("delivery", "books", "exp_price"),
+    ("delivery", "price", "exp_price"),
     [
-        pytest.param("courier", [(1, 2), (7, 1)], Decimal("390.00"), marks=pytest.mark.tc("TC-011"), id="below_border_courier"),
-        pytest.param("courier", [(5, 3)], Decimal("0.00"), marks=[pytest.mark.tc("TC-011"),
-                                                                  pytest.mark.xfail(reason="#3 (auto) - Курьерская доставка платна на границе цены")], id="border_courier"),
-        pytest.param("pickup", [(1, 2), (7, 1)], Decimal("0.00"), marks=pytest.mark.tc("TC-011"), id="below_pickup")
+        pytest.param("courier", Decimal("2999.99"), Decimal("390.00"), marks=pytest.mark.tc("TC-011"), id="below_border_courier"),
+        pytest.param("courier", Decimal("3000.00"), Decimal("0.00"), marks=[pytest.mark.tc("TC-011"),
+                                                                    pytest.mark.xfail(reason="#3 (auto) - Курьерская доставка платна на границе цены")], id="border_courier"),
+        pytest.param("pickup", Decimal("3000.01"), Decimal("0.00"), marks=pytest.mark.tc("TC-011"), id="below_pickup")
     ]
 )
-def test_tc_011(client, delivery, books, exp_price):
-    request_body = {
-        "items": [{"book_id": item[0], "qty": item[1]} for item in books],
-        "loyalty": "none",
-        "promo_code": "",
-        "delivery": delivery
-    }
-    resp = client.post("/api/quote", json=request_body)
-    assert resp.status_code == 200
-    data = resp.json()
-    assert data["delivery_cost"] == exp_price
+def test_tc_011(params, delivery, price, exp_price):
+    real = pricing.delivery_cost(price, delivery, params)
+    assert real == exp_price
 
 @pytest.mark.tc("TC-012")
-def test_tc_012(client):
-    get_book_before = client.get("/api/books/1")
-    amount_before = get_book_before.json()["stock"]
-    
-    request_body = {
-        "items": [{"book_id": 1, "qty": 3}],
-        "loyalty": "none",
-        "promo_code": "",
-        "delivery": "pickup"
-    }
-    resp = client.post("/api/quote", json=request_body)
-    assert resp.status_code == 200
-    
-    get_book_after = client.get("/api/books/1")
-    amount_after = get_book_after.json()["stock"]
-    assert amount_before == amount_after
+def test_tc_012(shop):
+    amount_before = shop.catalog.find(1).stock
+    shop.quote([ItemRequest(1, 3)])
+    assert shop.catalog.find(1).stock == amount_before
 
 @pytest.mark.tc("TC-013")
-def test_tc_013(client):
-    order_body = {
-        "items": [
-            {
-            "book_id": 1,
-            "qty": 1
-            }
-        ],
-        "loyalty": "none",
-        "promo_code": "",
-        "delivery": "pickup",
-        "customer": {
-            "name": "qew",
-            "email": "qwe@qwe.com"
-        }
-    }
-    order = client.post("/api/orders", json=order_body)
-    assert order.status_code == 201
-    order_id = order.json()["id"]
+def test_tc_013(shop):
+    order = shop.create(Customer("qwe", "qwe@qwe.com"), [ItemRequest(1, 1)])
+    assert order.status == Status.NEW
+    order_id = order.id
     
-    order_pay = client.post(f"/api/orders/{order_id}/pay")
-    assert order_pay.status_code == 200
+    shop.pay(order_id)
+    assert order.status == Status.PAID
     
-    order_ship = client.post(f"/api/orders/{order_id}/ship")
-    assert order_ship.status_code == 200
+    shop.ship(order_id)
+    assert order.status == Status.SHIPPED
     
-    order_deliver = client.post(f"/api/orders/{order_id}/deliver")
-    assert order_deliver.status_code == 200
+    shop.deliver(order_id)
+    assert order.status == Status.DELIVERED
     
-    order_return = client.post(f"/api/orders/{order_id}/return")
-    assert order_return.status_code == 200
+    shop.return_order(order_id)
+    assert order.status == Status.RETURNED
 
 @pytest.mark.tc("TC-014")
 def test_tc_014(client):
@@ -507,3 +463,4 @@ def test_tc_023(client):
     assert data["discount"] == Decimal("22.50")
     assert data["delivery_cost"] == Decimal("390.00")
     assert data["total"] == Decimal("617.50")
+

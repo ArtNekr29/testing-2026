@@ -1,0 +1,320 @@
+{
+  "operation": "POST /api/orders",
+  "method": "POST",
+  "path_template": "/api/orders",
+  "fingerprint": "ee16e764",
+  "case_id": "FuMLmE",
+  "code_sample": "curl -X POST -H 'Content-Type: application/json' -d '{\"/6\\uda40\\udc77\\u00bb\": {\"sUp,\\uda4b\\udfa9\\u000b\": [193]}, \"\\ud972\\ude3c\\udb6b\\udf37\\u00d8\\ud8f5\\ude7f\": {}, \"\\u00ff\": 72297, \"\": {\"\\u00a9d5\\uda8e\\udc3a\\u00c3m\": 106}, \"customer\": {\"\": {\"\\ud81c\\udd41\\u007fE\": null}, \"\\u00b6\": {\"\\udaaa\\ude24\": [[\"\"], {}], \"\\u00b9\\u009b\": [null], \"bmw\\u00e5\\u001e\": {}}, \"\\ud879\\udf3ay\\b\\u0088\\u00d1x\\u0006?\\uda58\\udfec\\u00aa\\u0095\\u00b7\\udaa1\\udc2b\\ud9d4\\udf11\\u00f0\\u00d7\\u0080\\u00b4\\u00a4\\u00c2m,\\u00a1\\udbe6\\udfb1\\u0094\\u00111\\u00e8\\u00cb\\u009a\": [[]], \"\\u00ed\\u00e8\": {\"\\u00e0\\u0093\\u0014\\ud819\\ude00\\u00c6\\u00dc\\u2800\\u00e6\\ud92b\\udfc7\\uda93\\udf04\": {}, \"\\u023e\": {\"B\": true, \"\\udb5f\\udfbb\": null}, \"~G\\u00ae|\\u00a1\\u00b7'\"'\"'\": true}, \"name\": \"000\", \"email\": \"0@0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\"}, \"delivery\": \"courier\", \"promo_code\": \"ZAKLADKA\", \"items\": [{\"\\\"dy\\u00cc\\u008f\": [], \"(\": [-11757, true], \"\\uda6b\\udc521\": {\"\\udbf0\\udd88\": {}}, \"\\u001b#\": [4.120824164720139e+16, [], []], \"\\u008c\\n\": [false, \"\\u00a7\\u00b1\\u00e4;\\u00af.\\udb41\\ude9c(\\u0011\\u0095\\u00faJr\", true], \"book_id\": 2765, \"qty\": 203}, {\"]\\uda44\\udd49\\uda09\\udc92\\u0084n\\udb5d\\udfa5\\u009d#\\u00b0\\ud8cb\\udc19\": {}, \"\\u00f9\\u00a2\\u00b5c\\u0092\": [-2704231679], \"\\u00e3\\u00b7\\u001d\\uda08\\ude0e\\u00a3h\\u009b\": [], \"\\u00fd\": [], \"book_id\": 21307, \"qty\": 860486.0}, {\"\\ud9d5\\ude82\\u00c0\": \"\", \"qty\": 49037.0, \"book_id\": 663692871.0}, {\"T\\u00c0\": {}, \"\\u00ce\\udaaf\\udea3\\u00e9~\\u00b7`\\ud872\\udcf2\\u00c8\\ud833\\udd93\": {}, \"\\u00cd\\u00d0\\u00c5\\u00beE#a\\u00b9\\u00df\\u00cf\": [], \"\": [722], \"\\u00f6\\u0093;\\udb28\\udf15\\u00e4\\udbf5\\udc10d\": [], \"book_id\": 93.0, \"qty\": 618884}, {\"#\\u00ac$W\": [\"\\u008c\\udaa7\\ude69\\u00a7\\u00bc\"], \"\": {\"\\ud9e2\\udcd2\": 668, \"\\uda07\\udf9a:g\\ud958\\udc03\\udac3\\udc16\\u00fb\": false, \"\\u00dd\": false}, \"\\uda03\\udc97\\udab4\\udf28\": [], \"qty\": 111.0, \"book_id\": 4475}, {\"book_id\": 1384393, \"qty\": 65}, {\"\": {\"\\u00ea\\u00a1\": 24, \"p\\u00f1\": [true, 6.599475843608676e-226], \"\\u00cc\\u000bR\\u00ed\": {}}, \">k\\r\\u009c\\udb45\\ude3f\": {\"\\u00b5\\u00bd\": [], \"\\u009b\\u0004J\": {}, \"_\\u00b8Q\\u00a1\\u008e\\u00d7\\u0097\\ud92e\\udd26\": {\"\": -2.220446049250313e-16}}, \"qty\": 998904396218348193746503335936, \"book_id\": 223}, {\"\": -137438953473, \"\\ud8d7\\udefbN\\r\\u00eb*wl\\uda9a\\udfed)\\u009c\": [null], \"\\ud8f9\\uddc9\\u0017\\u009b\\uc778|3\\udbb6\\uddd0\": {\"I-_\\u0093\": [], \"<\\u00e7\\u00fc\\u00bc\\u0005\": {\"<\\u00c3\\bt\\\\\": 8.578736520995205e+52, \"\\u0002\\u00a1,\\u0097\\u00ee\\u00e2\\u00d8\": null, \"\": -18}, \"\\u00d3\": \"\\u00a8-\\ud90b\\udc14\\udae5\\udf6bU\\u0098\\u008e\"}, \"\\ud951\\ude4b\\uda84\\udccb\\u008a<'\"'\"'q<\\u000b_bE\\ud8a2\\udfac\\ud9ea\\udfaf\\u00f6\\u008b\\uda31\\ude4bh/\\u008a\\u00ec\\u00d2\\u00bdw\\u00f3^\\ud808\\udf7e\\u00b6\\u00de\\ud91b\\ude3a\\u008d\\ud99a\\udd81?\\u00ed\\udb41\\udd1a\\u0003\\udbac\\udcec\\uda5e\\udc83]\\u007f\": [true, 244050382005780.88, null], \"0\\u008e\\u0018e0\": 40536966555282305974272, \"book_id\": 2745393967115, \"qty\": 4611686018427387905}, {\"book_id\": 49421, \"qty\": 304.0}, {\"l@\\ud818\\udffa\\u008b\\ud8c9\\udfaf\\u001c\\u00a6\\u0095\": {\"\\ud84c\\uddba\": 1.7976931348623157e+308, \"\": {}, \"true\": [24370067, -8402, true]}, \"\\uda7e\\udda0\\n\\u001c\\u00ac3m\\u00e8\": {\"\\udae1\\udff5\": -161456905215}, \"\\u00d7D\": [[null, \"\\u00ae\"], \"\\uda3e\\udcb1\\u0018L\\u009d\\u00d7\\u008d2\\u00a0\\u0019\\udac3\\ude59N\\u00ee\\u00be\\u00d4'\"'\"'^vn\\ud87b\\udd440t\\udb2d\\udd7b\\u0082\\u008c\\ud99a\\udd75\\u00bb`\\\"\\u00f5\\udacb\\ude18z\\u00b5\\u0011\\u008c4\\u00a5\"], \"\\u00a2\\u009485\\u00bb\\u00d0\": {\"\\u00e0n\": [-1.3143574615391918e+16, null, -11691], \"\\u00b2X\\u1c12)\\u0085\": [], \"\\u00c3\\uda2b\\udc3c\\udb23\\udcef\\u00cd\\u0010?\\u0016\\u001d\\u00ab\\u563d\\u00f9\\u00c5\\u00da\": {\"\\u00ef\\u00d5\\u008a\\u0004p\\udae0\\udf27\\u700bD\": -1.253517895537872e+16, \"z\\udac8\\udca8q\": false}}, \"\\udb4d\\udd88\": {}, \"qty\": 4326, \"book_id\": 2731}, {\"book_id\": 335.0, \"qty\": 17098.0}], \"loyalty\": \"none\"}' http://127.0.0.1:8000/api/orders",
+  "sequence": [
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8000/api/orders",
+      "url_template": "http://127.0.0.1:8000/api/orders",
+      "headers": {
+        "User-Agent": "schemathesis/4.33.0",
+        "Accept-Encoding": "gzip, deflate, zstd",
+        "Accept": "*/*",
+        "Connection": "keep-alive",
+        "X-Schemathesis-TestCaseId": "FuMLmE",
+        "Content-Type": "application/json",
+        "Content-Length": "3751"
+      },
+      "response": {
+        "status_code": 500,
+        "headers": {
+          "date": "Mon, 21 Dec 2026 21:26:13 GMT",
+          "server": "uvicorn",
+          "content-length": "21",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "Internal Server Error"
+      },
+      "link": null,
+      "checks": [
+        {
+          "name": "not_a_server_error",
+          "status": "failure",
+          "message": "Server error"
+        }
+      ],
+      "meta": {
+        "generation": {
+          "time": 0.028424300253391266,
+          "mode": "positive"
+        },
+        "components": {
+          "BODY": "positive"
+        },
+        "phase": {
+          "name": "stateful",
+          "data": {
+            "type": "StatefulPhaseData",
+            "description": "Positive test case",
+            "location": null,
+            "parameter": null,
+            "parameter_location": null,
+            "mutations": []
+          }
+        },
+        "pool_draws": [],
+        "pool_misses": [],
+        "semantic_draws": [
+          {
+            "path": [
+              "promo_code"
+            ],
+            "type_token": "string",
+            "format_token": null,
+            "pattern_hash": null,
+            "normalized_name": "promocode",
+            "value": "ZAKLADKA",
+            "source_operation": "GET /api/variant"
+          },
+          {
+            "path": [
+              "customer",
+              "name"
+            ],
+            "type_token": "string",
+            "format_token": null,
+            "pattern_hash": null,
+            "normalized_name": "name",
+            "value": "000",
+            "source_operation": "POST /api/orders"
+          },
+          {
+            "path": [
+              "customer",
+              "email"
+            ],
+            "type_token": "string",
+            "format_token": null,
+            "pattern_hash": "ea3d91404daa728f",
+            "normalized_name": "email",
+            "value": "0@0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "source_operation": "POST /api/orders"
+          }
+        ],
+        "dictionary_draws": [],
+        "constants_draws": [],
+        "raw_containers": {}
+      },
+      "path": "/api/orders",
+      "path_parameters": {},
+      "query": {},
+      "case_headers": {},
+      "cookies": {},
+      "case_body": {
+        "encoding": "json",
+        "value": {
+          "/6\uda40\udc77\u00bb": {
+            "sUp,\uda4b\udfa9\u000b": [
+              193
+            ]
+          },
+          "\ud972\ude3c\udb6b\udf37\u00d8\ud8f5\ude7f": {},
+          "\u00ff": 72297,
+          "": {
+            "\u00a9d5\uda8e\udc3a\u00c3m": 106
+          },
+          "customer": {
+            "": {
+              "\ud81c\udd41\u007fE": null
+            },
+            "\u00b6": {
+              "\udaaa\ude24": [
+                [
+                  ""
+                ],
+                {}
+              ],
+              "\u00b9\u009b": [
+                null
+              ],
+              "bmw\u00e5\u001e": {}
+            },
+            "\ud879\udf3ay\b\u0088\u00d1x\u0006?\uda58\udfec\u00aa\u0095\u00b7\udaa1\udc2b\ud9d4\udf11\u00f0\u00d7\u0080\u00b4\u00a4\u00c2m,\u00a1\udbe6\udfb1\u0094\u00111\u00e8\u00cb\u009a": [
+              []
+            ],
+            "\u00ed\u00e8": {
+              "\u00e0\u0093\u0014\ud819\ude00\u00c6\u00dc\u2800\u00e6\ud92b\udfc7\uda93\udf04": {},
+              "\u023e": {
+                "B": true,
+                "\udb5f\udfbb": null
+              },
+              "~G\u00ae|\u00a1\u00b7'": true
+            },
+            "name": "000",
+            "email": "0@0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "delivery": "courier",
+          "promo_code": "ZAKLADKA",
+          "items": [
+            {
+              "\"dy\u00cc\u008f": [],
+              "(": [
+                -11757,
+                true
+              ],
+              "\uda6b\udc521": {
+                "\udbf0\udd88": {}
+              },
+              "\u001b#": [
+                4.120824164720139e+16,
+                [],
+                []
+              ],
+              "\u008c\n": [
+                false,
+                "\u00a7\u00b1\u00e4;\u00af.\udb41\ude9c(\u0011\u0095\u00faJr",
+                true
+              ],
+              "book_id": 2765,
+              "qty": 203
+            },
+            {
+              "]\uda44\udd49\uda09\udc92\u0084n\udb5d\udfa5\u009d#\u00b0\ud8cb\udc19": {},
+              "\u00f9\u00a2\u00b5c\u0092": [
+                -2704231679
+              ],
+              "\u00e3\u00b7\u001d\uda08\ude0e\u00a3h\u009b": [],
+              "\u00fd": [],
+              "book_id": 21307,
+              "qty": 860486.0
+            },
+            {
+              "\ud9d5\ude82\u00c0": "",
+              "qty": 49037.0,
+              "book_id": 663692871.0
+            },
+            {
+              "T\u00c0": {},
+              "\u00ce\udaaf\udea3\u00e9~\u00b7`\ud872\udcf2\u00c8\ud833\udd93": {},
+              "\u00cd\u00d0\u00c5\u00beE#a\u00b9\u00df\u00cf": [],
+              "": [
+                722
+              ],
+              "\u00f6\u0093;\udb28\udf15\u00e4\udbf5\udc10d": [],
+              "book_id": 93.0,
+              "qty": 618884
+            },
+            {
+              "#\u00ac$W": [
+                "\u008c\udaa7\ude69\u00a7\u00bc"
+              ],
+              "": {
+                "\ud9e2\udcd2": 668,
+                "\uda07\udf9a:g\ud958\udc03\udac3\udc16\u00fb": false,
+                "\u00dd": false
+              },
+              "\uda03\udc97\udab4\udf28": [],
+              "qty": 111.0,
+              "book_id": 4475
+            },
+            {
+              "book_id": 1384393,
+              "qty": 65
+            },
+            {
+              "": {
+                "\u00ea\u00a1": 24,
+                "p\u00f1": [
+                  true,
+                  6.599475843608676e-226
+                ],
+                "\u00cc\u000bR\u00ed": {}
+              },
+              ">k\r\u009c\udb45\ude3f": {
+                "\u00b5\u00bd": [],
+                "\u009b\u0004J": {},
+                "_\u00b8Q\u00a1\u008e\u00d7\u0097\ud92e\udd26": {
+                  "": -2.220446049250313e-16
+                }
+              },
+              "qty": 998904396218348193746503335936,
+              "book_id": 223
+            },
+            {
+              "": -137438953473,
+              "\ud8d7\udefbN\r\u00eb*wl\uda9a\udfed)\u009c": [
+                null
+              ],
+              "\ud8f9\uddc9\u0017\u009b\uc778|3\udbb6\uddd0": {
+                "I-_\u0093": [],
+                "<\u00e7\u00fc\u00bc\u0005": {
+                  "<\u00c3\bt\\": 8.578736520995205e+52,
+                  "\u0002\u00a1,\u0097\u00ee\u00e2\u00d8": null,
+                  "": -18
+                },
+                "\u00d3": "\u00a8-\ud90b\udc14\udae5\udf6bU\u0098\u008e"
+              },
+              "\ud951\ude4b\uda84\udccb\u008a<'q<\u000b_bE\ud8a2\udfac\ud9ea\udfaf\u00f6\u008b\uda31\ude4bh/\u008a\u00ec\u00d2\u00bdw\u00f3^\ud808\udf7e\u00b6\u00de\ud91b\ude3a\u008d\ud99a\udd81?\u00ed\udb41\udd1a\u0003\udbac\udcec\uda5e\udc83]\u007f": [
+                true,
+                244050382005780.88,
+                null
+              ],
+              "0\u008e\u0018e0": 40536966555282305974272,
+              "book_id": 2745393967115,
+              "qty": 4611686018427387905
+            },
+            {
+              "book_id": 49421,
+              "qty": 304.0
+            },
+            {
+              "l@\ud818\udffa\u008b\ud8c9\udfaf\u001c\u00a6\u0095": {
+                "\ud84c\uddba": 1.7976931348623157e+308,
+                "": {},
+                "true": [
+                  24370067,
+                  -8402,
+                  true
+                ]
+              },
+              "\uda7e\udda0\n\u001c\u00ac3m\u00e8": {
+                "\udae1\udff5": -161456905215
+              },
+              "\u00d7D": [
+                [
+                  null,
+                  "\u00ae"
+                ],
+                "\uda3e\udcb1\u0018L\u009d\u00d7\u008d2\u00a0\u0019\udac3\ude59N\u00ee\u00be\u00d4'^vn\ud87b\udd440t\udb2d\udd7b\u0082\u008c\ud99a\udd75\u00bb`\"\u00f5\udacb\ude18z\u00b5\u0011\u008c4\u00a5"
+              ],
+              "\u00a2\u009485\u00bb\u00d0": {
+                "\u00e0n": [
+                  -1.3143574615391918e+16,
+                  null,
+                  -11691
+                ],
+                "\u00b2X\u1c12)\u0085": [],
+                "\u00c3\uda2b\udc3c\udb23\udcef\u00cd\u0010?\u0016\u001d\u00ab\u563d\u00f9\u00c5\u00da": {
+                  "\u00ef\u00d5\u008a\u0004p\udae0\udf27\u700bD": -1.253517895537872e+16,
+                  "z\udac8\udca8q": false
+                }
+              },
+              "\udb4d\udd88": {},
+              "qty": 4326,
+              "book_id": 2731
+            },
+            {
+              "book_id": 335.0,
+              "qty": 17098.0
+            }
+          ],
+          "loyalty": "none"
+        }
+      },
+      "media_type": "application/json",
+      "parent_index": null,
+      "auth_identity": null,
+      "operation": "POST /api/orders"
+    }
+  ],
+  "aliases": [
+    "izNdqT",
+    "rQGLLl",
+    "wrVNeb",
+    "fiiuHK"
+  ]
+}
