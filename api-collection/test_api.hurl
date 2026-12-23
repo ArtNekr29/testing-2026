@@ -1,7 +1,9 @@
 GET {{base_url}}/api/health
 HTTP 200
 
-GET {{base_url}}/api/books?q=Мастер
+GET {{base_url}}/api/bookshop
+[Quote]
+q: Мастер
 HTTP 200
 [Asserts]
 jsonpath "$.author" == "Михаил Булгаков"
