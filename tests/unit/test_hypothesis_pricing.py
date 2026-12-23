@@ -1,14 +1,13 @@
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-import pytest
 
-import bookshop
-from bookshop import pricing, variants
-from bookshop.pricing import Line
+from bookshop import pricing
 
 loyalties = st.sampled_from(["none", "silver", "gold"])
 qtys = st.integers(min_value=1, max_value=50)
 promos = st.booleans()
+
 
 @pytest.mark.xfail(reason="#1 (hypothesis) - Скидка выходит за максимально допустимое значение")
 @settings(max_examples=200, derandomize=True)

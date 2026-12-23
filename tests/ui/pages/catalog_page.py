@@ -13,7 +13,7 @@ class CatalogPage:
         self.name_input = page.get_by_label("Имя")
         self.email_input = page.get_by_label("Электронная почта")
         self.loyalty_select = page.get_by_label("Карта лояльности")
-        # CSS используется потому, что надпись "Промокод" обернута в <span>, а не в <label>, и нет data-testid
+        # Надпись "Промокод" обернута в <span>, а не в <label>, и нет data-testid
         self.promo_input = page.locator("#promo")
 
         self.calculate_button = page.get_by_role("button", name="Рассчитать")
@@ -35,22 +35,24 @@ class CatalogPage:
 
     def add(self, title: str, qty: int) -> None:
         self.page.get_by_label(f"Количество: {title}").fill(str(qty))
-    
+
     def search(self, query: str) -> None:
         self.search_input.fill(query)
-    
+
     def select_delivery(self, label: str) -> None:
         self.page.get_by_role("radio", name=label).check()
-    
-    def fill_customer(self, name: str, email: str, loyalty: str = "Нет карты", promo: str = "") -> None:
+
+    def fill_customer(
+        self, name: str, email: str, loyalty: str = "Нет карты", promo: str = ""
+    ) -> None:
         self.name_input.fill(name)
         self.email_input.fill(email)
         self.loyalty_select.select_option(label=loyalty)
         if promo:
             self.promo_input.fill(promo)
-    
+
     def calculate(self) -> None:
         self.calculate_button.click()
-    
+
     def submit_order(self) -> None:
         self.order_button.click()
