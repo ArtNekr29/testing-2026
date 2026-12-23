@@ -50,8 +50,10 @@ jobs:
       - run: uv run pytest tests/unit tests/api --cov=bookshop --cov-fail-under=80 --alluredir=allure-results
       - name: Install Hurl
         run: |
-          curl -fsSL https://github.com | tar -xz -C /tmp
-          sudo mv /tmp/hurl-6.0.0-x86_64-unknown-linux-gnu/bin/hurl /usr/local/bin/
+          VERSION=8.1.0
+          curl --location --remote-name https://github.com/Orange-OpenSource/hurl/releases/download/$VERSION/hurl_${VERSION}_amd64.deb
+          sudo apt update && sudo apt install -y ./hurl_${VERSION}_amd64.deb
+          rm -f ./hurl_${VERSION}_amd64.deb
       - name: Run Hurl API collection
         run: |
           uv run bookshop --port 8000 &
