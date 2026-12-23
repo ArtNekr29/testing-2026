@@ -220,3 +220,20 @@ def test_calculate_border(params):
         promo_applied=True,
     )
     assert result == quote
+
+
+def test_rule_violation_fields_are_preserved(params):
+    # x_check_lines__mutmut_2
+    with pytest.raises(RuleViolation) as exc_empty:
+        pricing.check_lines([], params)
+    assert exc_empty.value.field == "items"
+
+    # x_promo_applies__mutmut_6 и x_promo_applies__mutmut_10
+    with pytest.raises(RuleViolation) as exc_promo:
+        pricing.promo_applies("INVALID_CODE", 1000, params)
+    assert exc_promo.value.field == "promo_code"
+
+    # x_loyalty_percent__mutmut_11 и x_loyalty_percent__mutmut_15
+    with pytest.raises(RuleViolation) as exc_loyalty:
+        pricing.loyalty_percent("platinum", params)
+    assert exc_loyalty.value.field == "loyalty"
