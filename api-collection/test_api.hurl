@@ -2,7 +2,7 @@ GET {{base_url}}/api/health
 HTTP 200
 
 GET {{base_url}}/api/bookshop
-[Quote]
+[QueryStringParams]
 q: Мастер
 HTTP 200
 [Asserts]
