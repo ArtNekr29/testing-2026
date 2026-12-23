@@ -57,7 +57,7 @@ jobs:
             curl -sf http://localhost:8000/api/health && break
             sleep 1
           done
-          hurl --test api-collection/test_api.hurl
+          hurl --test --variable base_url=http://127.0.0.1:8000 api-collection/test_api.hurl
       - uses: actions/upload-artifact@v7
         if: always()
         with:
