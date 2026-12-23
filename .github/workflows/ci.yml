@@ -96,6 +96,13 @@ jobs:
       - run: uv run mutmut run
       - run: uv run mutmut results
       - run: uv run mutmut export-cicd-stats
+      - run: uv run mutmut show bookshop.pricing.x_check_lines__mutmut_2
+      - run: uv run mutmut show bookshop.pricing.x_check_lines__mutmut_12
+      - run: uv run mutmut show bookshop.pricing.x_promo_applies__mutmut_6
+      - run: uv run mutmut show bookshop.pricing.x_promo_applies__mutmut_10
+      - run: uv run mutmut show bookshop.pricing.x_loyalty_percent__mutmut_11
+      - run: uv run mutmut show bookshop.pricing.x_loyalty_percent__mutmut_15
+      - run: uv run mutmut show bookshop.pricing.x_calculate__mutmut_1
       - uses: actions/upload-artifact@v7
         with:
           name: mutmut-stats
